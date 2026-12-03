@@ -1,4 +1,4 @@
-# Navisworks OBJ Exporter (v18)
+# Navisworks OBJ Exporter
 
 Exports the model (or current selection) to Wavefront OBJ + MTL.
 Ribbon tab **Export to OBJ** has two buttons: **Export to OBJ** and **Export setup**.
