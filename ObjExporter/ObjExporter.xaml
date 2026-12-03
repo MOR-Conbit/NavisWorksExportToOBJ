@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Ribbon layout for the OBJ exporter.
+  The ids must match the attributes on ObjExportPlugin in ObjExporter.cs:
+    RibbonTab  "ID_ObjExporter_Tab"      -> tab
+    Command    "ID_ObjExporter_Export"   -> "Export to OBJ" button
+    Command    "ID_ObjExporter_Setup"    -> "Export setup" button
+  The tab title comes from [RibbonTab(DisplayName=...)], the button text from [Command(DisplayName=...)],
+  and the panel title is the Title below.
+-->
+<RibbonControl
+    xmlns="clr-namespace:Autodesk.Windows;assembly=AdWindows"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Autodesk.Navisworks.Gui.Roamer.AIRLook;assembly=navisworks.gui.roamer">
+
+  <RibbonTab Id="ID_ObjExporter_Tab" KeyTip="OB">
+    <RibbonPanel>
+      <RibbonPanelSource Title="Export to OBJ">
+        <local:NWRibbonButton Id="ID_ObjExporter_Export"
+                              Size="Large"
+                              ShowText="True"
+                              Orientation="Vertical" />
+        <local:NWRibbonButton Id="ID_ObjExporter_Setup"
+                              Size="Large"
+                              ShowText="True"
+                              Orientation="Vertical" />
+      </RibbonPanelSource>
+    </RibbonPanel>
+  </RibbonTab>
+
+</RibbonControl>

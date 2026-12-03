@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The installer: NavisworksExportToOBJ_Setup.exe (copied to the solution folder after the build).
+    It contains the finished CUST.ObjExporter.bundle folder (embedded as one zip) and shows the
+    3-button window: install for current user / install for all users / remove.
+
+    Building this project first builds the plugin (ProjectReference below), whose build fills the bundle
+    folder with ObjExporter.dll; then the bundle folder is zipped and embedded here.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>NavisworksExportToOBJ_Setup</AssemblyName>
+    <RootNamespace>ObjExporterSetup</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <BundleDir>$(MSBuildProjectDirectory)\..\CUST.ObjExporter.bundle</BundleDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+
+    <!-- build the plugin first: that fills the bundle folder (build order only, nothing is referenced) -->
+    <ProjectReference Include="..\ObjExporter\ObjExporter.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- Zip the finished bundle folder and embed it in the program as "bundle.zip". -->
+  <Target Name="PackBundle" BeforeTargets="AssignTargetPaths">
+    <Error Condition="!Exists('$(BundleDir)\Contents\v24\ObjExporter.dll')"
+           Text="The bundle is not ready: $(BundleDir)\Contents\v24\ObjExporter.dll does not exist. Build the ObjExporter project first." />
+    <ZipDirectory SourceDirectory="$(BundleDir)" DestinationFile="$(IntermediateOutputPath)bundle.zip" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)bundle.zip" LogicalName="bundle.zip" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Put the finished installer next to the solution file, where it is easy to find. -->
+  <Target Name="CopySetupToSolutionFolder" AfterTargets="Build">
+    <Copy SourceFiles="$(OutDir)NavisworksExportToOBJ_Setup.exe" DestinationFolder="$(MSBuildProjectDirectory)\.." />
+    <Message Importance="high" Text="Installer ready: $([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\NavisworksExportToOBJ_Setup.exe'))" />
+  </Target>
+
+</Project>

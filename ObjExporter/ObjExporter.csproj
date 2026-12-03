@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Navisworks 2027 API targets .NET Framework 4.8 (checked). -->
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>ObjExporter</AssemblyName>
+    <RootNamespace>ObjExporterPlugin</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <!-- Adjust to your install (Manage / Simulate) -->
+    <NavisworksDir>C:\Program Files\Autodesk\Navisworks Manage 2027</NavisworksDir>
+
+    <!--
+      The finished, ready-to-copy bundle is  <solution folder>\CUST.ObjExporter.bundle
+      Every build puts ObjExporter.dll, the ribbon file and the icons into its Contents\v24 folder
+      (and the ribbon file + icons into Contents\v24\en-US). To install, copy that whole folder to
+        %APPDATA%\Autodesk\ApplicationPlugins\            (this user only), or
+        %PROGRAMDATA%\Autodesk\ApplicationPlugins\        (all users; C:\ProgramData is a hidden folder)
+      Use only ONE of the two places, and close Navisworks while copying.
+    -->
+    <BundleDir>$(MSBuildProjectDirectory)\..\CUST.ObjExporter.bundle</BundleDir>
+
+    <!-- true = after every build ALSO copy the whole bundle to the per-user folder below
+         (handy while debugging; close Navisworks first). Default: false. -->
+    <DeployToUserFolder>false</DeployToUserFolder>
+    <UserBundleDir>$(APPDATA)\Autodesk\ApplicationPlugins\CUST.ObjExporter.bundle</UserBundleDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Autodesk.Navisworks.Api">
+      <HintPath>$(NavisworksDir)\Autodesk.Navisworks.Api.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Autodesk.Navisworks.ComApi">
+      <HintPath>$(NavisworksDir)\Autodesk.Navisworks.ComApi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Autodesk.Navisworks.Interop.ComApi">
+      <HintPath>$(NavisworksDir)\Autodesk.Navisworks.Interop.ComApi.dll</HintPath>
+      <Private>false</Private>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+    </Reference>
+    <!-- Used to read the section planes JSON. Ships with .NET Framework. -->
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <!-- Ribbon layout + icons: loose files that Navisworks reads at run time. -->
+  <ItemGroup>
+    <None Update="ObjExporter.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ObjExporter_16.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ObjExporter_32.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ObjExporter_Setup_16.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ObjExporter_Setup_32.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Fill the bundle in the solution folder:
+      CUST.ObjExporter.bundle\Contents\v24\ObjExporter.dll (+ ribbon xaml, icons)
+      CUST.ObjExporter.bundle\Contents\v24\en-US\ObjExporter.xaml (+ icons)     <- UI-language folder
+    PackageContents.xml is already in the bundle folder. A copy that fails stops the build with an
+    error (it is not ignored), and the full path of the bundle is printed in the build output.
+  -->
+  <Target Name="DeployPlugin" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginDir>$(BundleDir)\Contents\v24</PluginDir>
+      <LangDir>$(PluginDir)\en-US</LangDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <RibbonFile Include="$(OutDir)ObjExporter.xaml;$(OutDir)ObjExporter_16.png;$(OutDir)ObjExporter_32.png;$(OutDir)ObjExporter_Setup_16.png;$(OutDir)ObjExporter_Setup_32.png" />
+    </ItemGroup>
+
+    <MakeDir Directories="$(PluginDir);$(LangDir)" />
+    <Copy SourceFiles="$(OutDir)ObjExporter.dll;@(RibbonFile)" DestinationFolder="$(PluginDir)" />
+    <Copy SourceFiles="@(RibbonFile)" DestinationFolder="$(LangDir)" />
+    <Message Importance="high" Text="OBJ exporter bundle ready - copy this whole folder to ...\Autodesk\ApplicationPlugins: $([System.IO.Path]::GetFullPath('$(BundleDir)'))" />
+
+    <!-- optional: also copy the finished bundle to the per-user ApplicationPlugins folder -->
+    <ItemGroup Condition="'$(DeployToUserFolder)' == 'true'">
+      <BundleContent Include="$(BundleDir)\**\*.*" />
+    </ItemGroup>
+    <Copy Condition="'$(DeployToUserFolder)' == 'true'"
+          SourceFiles="@(BundleContent)"
+          DestinationFiles="@(BundleContent->'$(UserBundleDir)\%(RecursiveDir)%(Filename)%(Extension)')"
+          ContinueOnError="WarnAndContinue" />
+    <Message Condition="'$(DeployToUserFolder)' == 'true'" Importance="high" Text="Also copied to $(UserBundleDir)" />
+  </Target>
+
+</Project>

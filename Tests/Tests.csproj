@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Convenience: runs the tests of the Navisworks-independent logic (geometry, settings, installer logic).
+       dotnet run --project Tests   (or open in Visual Studio and run) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <RootNamespace>ObjExporterTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\ObjExporter\MeshProcessing.cs" Link="MeshProcessing.cs" />
+    <Compile Include="..\ObjExporter\ExportSettings.cs" Link="ExportSettings.cs" />
+    <Compile Include="..\Setup\Options.cs" Link="Options.cs" />
+    <Compile Include="..\Setup\BundleInstaller.cs" Link="BundleInstaller.cs" />
+    <Compile Include="..\Setup\SetupController.cs" Link="SetupController.cs" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+</Project>

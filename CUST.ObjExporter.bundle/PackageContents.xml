@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0"
+                    AutodeskProduct="Navisworks"
+                    Name="OBJ Exporter"
+                    Description="Exports the Navisworks model or selection to Wavefront OBJ"
+                    AppVersion="1.0.0"
+                    Author="CUST"
+                    ProductType="Application"
+                    AppNameSpace="CUST.ObjExporter"
+                    UniqueId="{7B1E4C52-3A9D-4F68-B0C7-2D5E9A1F6C83}">
+  <CompanyDetails Name="CUST" />
+  
+  <Components>
+<RuntimeRequirements OS="Win64" Platform="NAVMAN" SeriesMin="Nw24" SeriesMax="Nw24" />
+    <ComponentEntry AppName="ObjExporter"
+                    Version="1.0.0"
+                    ModuleName="./Contents/v24/ObjExporter.dll"
+                    AppDescription="OBJ exporter"
+                    AppType="ManagedPlugin" />
+  </Components>
+</ApplicationPackage>
